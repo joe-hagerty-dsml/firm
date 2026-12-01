@@ -36,3 +36,15 @@ def test_reconciliation_is_idempotent():
     S = h().summing_matrix()
     y = np.array([3.0, 4.0, 1.0, 2.0, 4.0])
     np.testing.assert_allclose(ols_reconcile(S, ols_reconcile(S, y)), ols_reconcile(S, y))
+
+
+def test_reconciliation_matches_across_backends():
+    """Hierarchy projection must give identical answers on every backend."""
+    from filt import backend as bk
+
+    S = h().summing_matrix()
+    y = np.array([10.0, 4.0, 1.0, 2.0, 4.0])
+    ref = ols_reconcile(S, y)
+    for name in bk.available_backends():
+        with bk.use_backend(name):
+            np.testing.assert_allclose(ols_reconcile(S, y), ref, rtol=1e-9, atol=1e-9)

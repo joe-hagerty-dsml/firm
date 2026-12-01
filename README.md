@@ -35,6 +35,17 @@ S = h.summing_matrix()
 reconciled = ols_reconcile(S, np.array([10.0, 4.0, 1.0, 2.0, 4.0]))
 ```
 
+## Scale
+
+Reconciliation is a dense projection, so it inherits `filt`'s backend layer:
+
+```python
+from filt import backend as bk
+bk.set_backend("torch", device="cuda")   # thousands of sites, one ISO
+```
+
+Correctness is pinned across every installed backend in the tests.
+
 ## Design
 
 Hierarchy and reconciliation are the centerpiece; models are swappable behind the `ScenarioSet` contract. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
