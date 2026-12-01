@@ -1,0 +1,1 @@
+"""Generation forecast models."""
