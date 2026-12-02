@@ -65,6 +65,15 @@ the aggregate forecasts and sum the leaves. Coherent and unbiased if the leaf
 forecasts are, but it throws away information — aggregate series are usually
 easier to forecast, because idiosyncratic site noise cancels.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/coherence-dark.svg">
+  <img alt="Two panels of grouped bars comparing each series' own forecast against the total implied by its leaves. In the base panel the aggregates disagree with their leaves; after reconciliation they match exactly." src="figures/coherence-light.svg">
+</picture>
+
+The same forecasts before and after projection. In the upper panel the zone and
+total forecasts disagree with the sum of their own children; in the lower panel
+the disagreement is zero by construction.
+
 ### 2.3 Ordinary least squares
 
 $$
@@ -98,6 +107,16 @@ the standard remedy. Scheduled for v0.2 — `mint_reconcile` currently raises
 rather than silently falling back to OLS, because a silent substitution would
 make a different method look like the requested one.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/reconciliation-accuracy-dark.svg">
+  <img alt="Mean absolute error against base-forecast noise for three methods. The OLS-reconciled line sits below both the base forecasts and bottom-up aggregation at every noise level." src="figures/reconciliation-accuracy-light.svg">
+</picture>
+
+Averaged over 600 draws at each noise level. Reconciliation is not merely
+cosmetic: projecting onto the coherent subspace removes the error component
+orthogonal to it, so the reconciled forecasts beat the base forecasts they were
+derived from — and beat bottom-up, which throws the aggregate information away.
+
 ### 2.5 Why reconciliation can improve accuracy
 
 Reconciliation is not only cosmetic. Projecting onto $\mathcal{S}$ removes the
@@ -120,6 +139,16 @@ The empirical distribution of output by hour of day, resampled, gives a
 genuine ensemble that can be scored with CRPS alongside anything more
 sophisticated. For solar it encodes the diurnal envelope exactly — including
 hard zeros at night, which a Gaussian model will violate.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/climatology-fan-dark.svg">
+  <img alt="A quantile fan of solar generation by hour of day. The median rises to a midday peak, the p05 to p95 band widens around it, and every quantile is exactly zero before dawn and after dusk." src="figures/climatology-fan-light.svg">
+</picture>
+
+An empirical ensemble carries structure a parametric one destroys. Every
+quantile is exactly zero at night, because no training observation at those
+hours was non-zero — a Gaussian predictive distribution would place mass on
+negative and positive output in the dark.
 
 ### 3.2 Calibration
 

@@ -21,8 +21,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests docs/figures
       - name: Format check
-        run: ruff format --check src tests
+        run: ruff format --check src tests docs/figures
       - name: Test
         run: pytest -q
+      - name: Regenerate figures
+        run: |
+          pip install matplotlib
+          python docs/figures/make_figures.py
