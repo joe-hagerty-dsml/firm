@@ -94,4 +94,4 @@ Agreement across every installed backend is asserted in the test suite.
 | Use the full API | [User guide](user-guide.md) |
 | Check the mathematics | [Mathematical reference](theory.md) |
 | Understand the design | [Architecture](ARCHITECTURE.md) |
-| Verify behaviour yourself | [User acceptance tests](uat.md) |
+| Verify behavior yourself | [User acceptance tests](uat.md) |

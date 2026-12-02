@@ -14,7 +14,7 @@ $\mathbf{b}_t \in \mathbb{R}^m$ is the bottom level alone.
 A renewable portfolio is observed at several levels: inverter, site, plant,
 zone, ISO. Each level can be forecast directly, and each forecast will be
 individually reasonable — but they will not add up. A zone forecast of
-410 MW sitting above sites totalling 383 MW is not a rounding artefact; it is
+410 MW sitting above sites totalling 383 MW is not a rounding artifact; it is
 a statement that cannot be dispatched, hedged or settled against.
 
 **Coherence** is the requirement that aggregates equal the sum of their parts:
@@ -85,7 +85,7 @@ under repeated application is not a projection and something is wrong.
 
 OLS weights every series equally, which is rarely right: a 400 MW zone and a
 2 MW site do not have comparable error variances. Minimum trace reconciliation
-(Wickramasuriya, Athanasopoulos & Hyndman, 2019) chooses $G$ to minimise the
+(Wickramasuriya, Athanasopoulos & Hyndman, 2019) chooses $G$ to minimize the
 trace of the reconciled error covariance:
 
 $$
@@ -111,7 +111,7 @@ its noisy children.
 ## 3. Probabilistic forecasting
 
 Point forecasts are insufficient for the downstream consumer: storage dispatch
-([`arb`](https://github.com/joe-hagerty-dsml/arb)) optimises over scenarios,
+([`arb`](https://github.com/joe-hagerty-dsml/arb)) optimizes over scenarios,
 not conditional means. Every model here returns a `ScenarioSet`.
 
 ### 3.1 Climatology as the honest floor
@@ -155,7 +155,7 @@ Renewable output has structure a generic forecaster does not know:
   flat outside it, so forecast error in speed maps non-linearly to error in
   power — largest exactly where the curve is steepest.
 - **Both** are spatially correlated at scales of tens to hundreds of
-  kilometres, which is why hierarchical structure helps and why site errors
+  kilometers, which is why hierarchical structure helps and why site errors
   do not cancel as fast as independence would suggest.
 
 ---

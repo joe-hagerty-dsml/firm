@@ -45,7 +45,7 @@ information flows both ways, and a well-forecast aggregate corrects its noisy
 children.
 
 Everything is probabilistic end to end because the downstream consumer —
-storage dispatch in [`arb`](https://github.com/joe-hagerty-dsml/arb) — optimises over
+storage dispatch in [`arb`](https://github.com/joe-hagerty-dsml/arb) — optimizes over
 scenarios, not conditional means. Quantiles are not additive, so coherent
 probabilistic forecasting means reconciling *sample paths*; `ScenarioSet`
 carries paths rather than summary quantiles precisely so that stays possible.
@@ -90,7 +90,7 @@ Four libraries that compose, plus two that feed them:
 | [`nodal`](https://github.com/joe-hagerty-dsml/nodal) | multi-ISO price forecasting and benchmark harness |
 | [`firm`](https://github.com/joe-hagerty-dsml/firm) | coherent probabilistic renewable generation forecasting |
 | [`arb`](https://github.com/joe-hagerty-dsml/arb) | degradation-aware battery dispatch and capture-rate backtests |
-| [`hzrd`](https://github.com/joe-hagerty-dsml/hzrd) | physics-first spatio-temporal hazard modelling |
+| [`hzrd`](https://github.com/joe-hagerty-dsml/hzrd) | physics-first spatio-temporal hazard modeling |
 | [`rsk`](https://github.com/joe-hagerty-dsml/rsk) | actuarial risk, capital and allocation for energy assets |
 
 ## License
