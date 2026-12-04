@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "firm"
-version = "0.1.0"
+version = "0.2.0"
 description = "Probabilistic renewable generation forecasting with coherent hierarchies"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,10 +12,15 @@ license = { text = "MIT" }
 authors = [{ name = "Joseph Hagerty", email = "joe.hagerty.dsml@gmail.com" }]
 dependencies = [
     "numpy>=1.26",
+    "scipy>=1.11",
     "filt @ git+https://github.com/joe-hagerty-dsml/filt.git"
 ]
 
 [project.optional-dependencies]
+# Fleet maps. The numerical API has no plotting dependency, so this is the
+# only feature that needs one.
+viz = ["plat @ git+https://github.com/joe-hagerty-dsml/plat.git"]
+docs = ["matplotlib>=3.8"]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [tool.hatch.build.targets.wheel]

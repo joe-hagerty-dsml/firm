@@ -40,12 +40,44 @@ A change may start when the problem statement names:
 | Cross-implementation | Do the fast path and the reference agree? | `tests/` |
 | Acceptance (UAT) | Can a user achieve the documented outcome? | [docs/uat.md](uat.md) |
 | Performance | Is the hot path still fast? | `benchmarks/` |
+| Reproducibility | Do the documented figures regenerate byte-for-byte? | CI, `git diff --exit-code docs/figures` |
+| Documentation | Do the notebooks and snippets still execute? | CI, `jupyter execute` |
 
 Run everything:
 
 ```bash
-pytest -q
+pytest -q                                  # 125 tests
+ruff check src tests docs/figures
+ruff format --check src tests docs/figures
+python docs/figures/make_figures.py && git diff --exit-code docs/figures
 ```
+
+The reproducibility gate is not decoration. Matplotlib stamps a creation date
+into every SVG and derives clip-path and glyph identifiers from a
+per-process random value, so two runs of the same code produce different
+bytes unless both are pinned — `metadata={"Date": None}` and a fixed
+`svg.hashsalt`. Without the pin the gate fails on every run and gets
+disabled; with it, a figure that changes means a *number* changed, which is
+exactly the signal wanted.
+
+### What the tests are for
+
+The suite is not only regression protection. A large share of it exists to
+assert the mathematical identities that distinguish a correct implementation
+from a plausible one:
+
+- `P @ P == P` and `P @ S == S` for every reconciliation method — a sign
+  error in `G` leaves the output coherent and plausible, and only these catch
+  it.
+- Hersbach `reliability + potential == CRPS` to 1e-10, checked against an
+  independent CRPS implementation.
+- MinT strictly below OLS in trace-MSE on held-out correlated errors — the
+  theorem, verified rather than cited.
+- Randomized PIT values strictly inside (0, 1) — the `m+1` scaling.
+- The regimes: bottom-up best when aggregate models add nothing, structural
+  weighting competitive when errors are independent, MinT *not* reliably best
+  on a small hierarchy. A change that makes one method win everywhere fails
+  the build.
 
 ## 5. Release process
 

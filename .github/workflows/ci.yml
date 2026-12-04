@@ -26,7 +26,15 @@ jobs:
         run: ruff format --check src tests docs/figures
       - name: Test
         run: pytest -q
-      - name: Regenerate figures
+      - name: Figures are reproducible
         run: |
           pip install matplotlib
           python docs/figures/make_figures.py
+          git diff --exit-code -- docs/figures
+
+      - name: Notebooks execute top to bottom
+        run: |
+          pip install nbclient ipykernel
+          for nb in examples/notebooks/*.ipynb; do
+            jupyter execute --inplace=false "$nb"
+          done
