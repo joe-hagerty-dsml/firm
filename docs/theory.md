@@ -272,6 +272,43 @@ because a parent's error and its children's errors are correlated
 correlations are identifiable almost immediately. In the study below
 $\lambda = 0.007$.
 
+### 2.8 Why a projection improves accuracy at all
+
+Coherence is a constraint, and constraints usually cost accuracy. Here they do
+not, and it is worth being precise about why.
+
+Write the base-forecast error as a component inside the coherent subspace and
+a component orthogonal to it. The orthogonal component cannot be part of the
+truth — the truth is coherent by construction, so it lies in
+$\mathcal{S}$ — which means every unit of error pointing out of the subspace
+is *known* to be error. Projecting removes it exactly, and leaves the
+in-subspace component untouched. The reconciled forecast is therefore no worse
+than the base forecast in expectation, and strictly better whenever the base
+forecasts disagree with each other at all.
+
+That is the mechanism, and the direction of information flow it implies is the
+part that surprises people: a well-forecast aggregate corrects its noisy
+children, *and* the children correct an aggregate that has drifted. Nothing in
+the algebra privileges either level.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/reconciliation-accuracy-dark.svg">
+  <img alt="Mean absolute error against base-forecast noise for three methods. The OLS-reconciled line sits below both the base forecasts and bottom-up aggregation at every noise level, and the gap widens as noise grows." src="figures/reconciliation-accuracy-light.svg">
+</picture>
+
+Averaged over 600 draws at each noise level on a small synthetic hierarchy, so
+the gap is a property of the projection rather than of one lucky sample. Two
+things to read off it: reconciliation beats the base forecasts at **every**
+noise level, and the advantage grows with the noise — there is more
+out-of-subspace error to remove. Bottom-up also beats the base forecasts here
+and loses to OLS, because it discards the aggregate forecasts rather than
+using them.
+
+The measured out-of-sample version of this comparison, on a realistic
+correlated fleet with all five methods, is §5.1. This figure isolates the
+mechanism; that one reports what happens in practice.
+
+
 ---
 
 ## 3. Probabilistic reconciliation
