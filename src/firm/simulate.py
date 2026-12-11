@@ -254,7 +254,7 @@ def simulate_fleet(
         half-life of about eight hours, which is roughly a weather system.
     forecast_error:
         Standard deviation of the perturbation applied to the latent field, in
-        the field's own units (metres per second for wind). Larger values make
+        the field's own units (meters per second for wind). Larger values make
         every method worse and widen the gaps between them.
     solar_share:
         Fraction of sites that are solar. A mixed fleet is the interesting
