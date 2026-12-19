@@ -339,8 +339,17 @@ small at the lower, and corresponds to no joint distribution at all.
 The dashed line is the proof rather than an illustration of it: re-coupling the
 draws so the sites are comonotonic — sorting each site's draws independently —
 reproduces the summed-quantile curve exactly. Adding quantiles *is* assuming
-perfect dependence. On this fleet it overstates the p99 by 22%, and the
+perfect dependence. On this fleet it overstates the p99 by 25%, and the
 realized output exceeds the claimed p90 in 1.5% of hours instead of 10%.
+
+The 22% this previously reported was the right order and the wrong number for
+the configuration the figure is drawn at; both are now measured rather than
+quoted. **The magnitude belongs to the fleet, not to the method.** A year of
+CAISO renewables - six series rather than twelve, and far more correlated -
+gives 14.1%. The shape is common to both: the overstatement peaks near p95 and
+falls by roughly half by p99.9, because extreme fleet output requires the
+components to peak together and so is closer to the perfect dependence that
+summing assumes.
 
 ### 3.2 Reconciling draws
 
@@ -587,9 +596,22 @@ wls_var          27.908    2.8%   79.3%    227.6   48.014   34.424   17.858   11
 mint_shrink      22.492   21.7%   87.8%    186.3   33.962   29.785   15.666   10.556
 ```
 
-MinT improves CRPS at every level, by 22% overall, and does it while
-*narrowing* the fleet-total interval from 205 MW to 186 MW — sharper and more
-accurate at once.
+On this simulated fleet MinT improves CRPS at every level, by 22% overall, and
+does it while *narrowing* the fleet-total interval from 205 MW to 186 MW —
+sharper and more accurate at once.
+
+**That result does not survive contact with a real fleet, and the direction
+reverses.** Run the same study on a year of CAISO renewables - ten series, the
+covariance estimated on a window nothing scored overlaps - and *no* method
+improves CRPS at any level. The best available outcome is bottom-up losing
+2.4%; MinT loses 3.6%. Reconciliation also moves dispersion *down* the
+hierarchy there rather than narrowing the top: the fleet-total interval goes
+from 63% coverage to as low as 38%, while the leaves go from 67% to 84%.
+
+Which direction you get depends on whether the base ensemble is over- or
+under-dispersed to begin with, and this fleet's is calibrated where an analog
+ensemble's is not. The instruction that survives both is the one below:
+**measure coverage at the level you will size from.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/sharpness-calibration-dark.svg">

@@ -369,7 +369,7 @@ earns its place. Results return as NumPy regardless of backend, and
 | Reconciliation changes nothing | Base forecasts were already coherent | Check `h.coherence_error(base)` — if zero, there is nothing to reconcile |
 | MinT looks miraculous | Residuals overlap the scored window | Estimate the covariance on earlier periods only |
 | MinT is no better than `wls_var` | Shrinkage intensity near 1 | Read it from `study.table()`; the off-diagonals carried no signal |
-| MinT loses to OLS | Small hierarchy, short history | Expected — run `reconciliation_study` and use what wins |
+| MinT loses to OLS | **Usually conditioning, not sample size.** On CAISO's renewables more history made it *worse*, and the cause was a 79-fold spread in error scale plus an aggregate 99% explained by one child — condition number 4×10⁴, which Schäfer–Strimmer declined to regularize at λ=0.003 | Check `numpy.linalg.cond` on the residual covariance and the ratio of largest to smallest error SD. Dropping one 25 MW series out of ten flipped MinT from 2.1% worse than OLS to 1.7% better |
 | Quantiles do not add after reconciling | Quantiles were reconciled, not draws | Use `reconcile_ensembles` |
 | Aggregate interval far too narrow | Draws shuffled independently per series | Resample whole error vectors |
 | Analog skill is implausibly high | Target periods are in the archive | Pass `exclude=` |

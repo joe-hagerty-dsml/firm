@@ -122,8 +122,10 @@ print(probabilistic_study(sim.hierarchy, sim.truth[test], ens,
 Note what is being reconciled: the **draws**, not the quantiles. The 90th
 percentile of a zone is not the sum of its sites' 90th percentiles — that
 would need them all to peak in the same hour — so quantiles reconciled
-directly add up correctly and describe no joint distribution at all. On this
-fleet, summing site quantiles overstates the fleet p99 by 22%.
+directly add up correctly and describe no joint distribution at all. On the
+simulated fleet here, summing site quantiles overstates the fleet p99 by 25%;
+on a year of CAISO renewables it is 14%. The gap measures distance from perfect
+dependence, so its size belongs to the fleet and does not carry across.
 
 ---
 

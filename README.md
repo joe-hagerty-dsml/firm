@@ -58,7 +58,7 @@ than doing nothing at the top.
 |---|---|
 | **Structures** | Nested (`from_paths`) and crossed (`grouped`) hierarchies, treated as column spaces rather than trees so both work unchanged |
 | **The ladder** | Bottom-up, OLS, WLS-struct, WLS-var and MinT with Schäfer–Strimmer shrinkage, behind one `reconcile` call |
-| **Probabilistic** | Coherent *distributions*, built by projecting draws — because quantiles are not additive, and summing them overstates this fleet's p99 by 22% |
+| **Probabilistic** | Coherent *distributions*, built by projecting draws — because quantiles are not additive, and summing them overstates a fleet's p99 by 14% on CAISO's renewables and 25% on the simulated fleet here. The size is a property of the fleet's dependence, not a constant |
 | **Calibration** | Randomized PIT, reliability curve, coverage, Winkler score and the Hersbach CRPS decomposition, so sharpness and honesty are reported separately |
 | **Evaluation** | `reconciliation_study` and `probabilistic_study`, chronologically split and broken out by level |
 | **Models** | Hourly climatology as the floor, and an analog ensemble whose members are observations — physically possible by construction, heteroscedastic for free |
