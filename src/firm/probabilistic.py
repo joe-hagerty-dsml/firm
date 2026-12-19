@@ -144,10 +144,14 @@ class ProbabilisticStudy:
     base: dict[int, EnsembleScore]
     scores: dict[str, dict[int, EnsembleScore]]
     coherence_before: float
-    """Largest absolute summing-constraint violation in the base ensembles,
-    averaged over draws and periods. Non-zero is the premise of the exercise -
-    if it is zero, the ensembles were already coherent and nothing here
-    applies."""
+    """Mean absolute summing-constraint violation of the base ensembles'
+    mean draw, averaged over aggregates and periods.
+
+    Non-zero is the premise of the exercise - if it is zero, the ensembles
+    were already coherent and nothing here applies. It is the mean rather
+    than the worst case, and it is measured on the mean draw rather than on
+    every draw, because the figure is a sanity check on whether there is
+    anything to reconcile and not a bound on the incoherence."""
 
     def table(self) -> str:
         levels = sorted(self.base, reverse=True)

@@ -75,14 +75,18 @@ def fleet_map(
 ):
     """Sites positioned, sized by nameplate capacity, split by technology.
 
-    Capacity drives marker *area* rather than radius - :mod:`plat` handles
-    that - so a 200 MW site reads as twice the ink of a 100 MW one instead of
-    four times. Getting this backwards is the most common quantitative error in
-    a bubble map and it systematically exaggerates the largest asset.
+    Capacity drives marker *area* rather than radius, so a 200 MW site reads
+    as twice the ink of a 100 MW one instead of four times. Getting that
+    backwards is the most common quantitative error in a bubble map and it
+    systematically exaggerates the largest asset.
 
     Technology becomes a separate layer rather than a color ramp, because wind
     and solar are a category, not a magnitude, and a sequential scale over them
-    implies an ordering that does not exist.
+    implies an ordering that does not exist. Splitting into layers is also why
+    every layer is given the *same* ``radius_domain``: sized against its own
+    layer each technology would get its own scale, and a 150 MW solar site
+    would draw the same ink as a 60 MW wind site. Comparing wind against solar
+    siting is most of what this map is for, so the two have to share a ruler.
     """
     plat = _require_plat()
     names, mw = _ordered(capacity)
@@ -103,6 +107,11 @@ def fleet_map(
         for tech in sorted({technology.get(n, "unknown") for n in names}):
             groups[tech] = np.array([technology.get(n, "unknown") == tech for n in names])
 
+    # One ruler for every layer, anchored at zero. Without it each technology
+    # is sized against its own maximum and the areas stop being comparable
+    # across exactly the split this map draws.
+    domain = (0.0, float(mw.max()) if mw.size else 1.0)
+
     for i, (label, mask) in enumerate(groups.items()):
         if not mask.any():
             continue
@@ -115,6 +124,7 @@ def fleet_map(
                 color=plat.categorical(i, mode=mode),
                 radius_m=9_000.0,
                 radius_by_value=True,
+                radius_domain=domain,
             )
         )
     return m

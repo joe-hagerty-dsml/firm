@@ -41,28 +41,54 @@ def test_fleet_map_renders_a_layer_per_technology(sim):
 
 
 def test_fleet_map_sizes_by_area_not_by_radius(sim):
-    """Marker *area* must be affine in capacity, not radius.
+    """Marker *area* must be proportional to capacity, not radius.
 
     Scaling the radius by value quadruples the ink for a doubled value, which
     exaggerates the largest asset - the most common quantitative error in a
-    bubble map. ``plat`` scales the square root of a value rescaled onto
-    ``[0.25, 1]``, so area is affine in capacity with a floor that keeps the
-    smallest site visible; the floor is why the radius ratio tops out at 2
-    rather than tracking the capacity ratio.
+    bubble map.
+
+    Proportional, not merely affine. An affine area - a square root over a
+    value rescaled onto ``[0.25, 1]``, which is what this used to be - is
+    monotone and correlates perfectly with capacity while still reporting the
+    wrong *ratio*: the floor makes the area ratio of two sites depend on what
+    else is in the layer, so the same pair reads as 4x here and 1.6x in a
+    layer that happens to contain a zero. A reader comparing two bubbles
+    infers a ratio, so the ratio is the thing that has to be right.
     """
     m = fleet_map(sim.coordinates, sim.hierarchy.capacity, sim.technology)
     layer = max(m.layers, key=lambda lyr: len(lyr.frame))
     values = np.asarray(layer.frame.values, dtype=float)
     area = np.asarray(layer.radii(), dtype=float) ** 2
     assert len(values) >= 2
+    assert np.ptp(values) > 0
 
     order = np.argsort(values)
     assert np.all(np.diff(area[order]) >= -1e-6)  # monotone in capacity
 
-    # Affine: area = a + b * value, so the correlation is exactly one.
-    if np.ptp(values) > 0:
-        assert abs(np.corrcoef(values, area)[0, 1] - 1.0) < 1e-9
-        assert area.max() / area.min() == pytest.approx(4.0, rel=1e-5)
+    # Proportional: area / value is the same constant for every site, so the
+    # area ratio of any two sites is their capacity ratio.
+    ratio = area / values
+    assert np.allclose(ratio, ratio[0], rtol=1e-6)
+    assert area.max() / area.min() == pytest.approx(values.max() / values.min(), rel=1e-5)
+
+
+def test_fleet_map_shares_one_size_scale_across_technologies(sim):
+    """Wind and solar are separate layers and must share a ruler.
+
+    Sized against its own layer each technology gets its own scale, so a
+    150 MW solar site draws the same ink as a 60 MW wind site and the
+    wind-against-solar comparison the map exists for silently stops working.
+    """
+    m = fleet_map(sim.coordinates, sim.hierarchy.capacity, sim.technology)
+    sized = [lyr for lyr in m.layers if lyr.radius_by_value]
+    assert len(sized) >= 2, "fixture should produce both wind and solar layers"
+
+    constants = []
+    for layer in sized:
+        values = np.asarray(layer.frame.values, dtype=float)
+        area = np.asarray(layer.radii(), dtype=float) ** 2
+        constants.append((area / values)[0])
+    assert np.allclose(constants, constants[0], rtol=1e-6)
 
 
 def test_error_map_normalizes_by_capacity_when_given_it(sim, site_values):

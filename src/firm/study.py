@@ -61,9 +61,9 @@ class LevelScore:
     Positive is better; negative means reconciliation made this level worse,
     which is a legitimate and common outcome at the leaves."""
     nrmse: float | None = None
-    """RMSE as a fraction of the level's aggregate nameplate capacity, when
-    capacity is known. The only metric comparable across levels - raw RMSE
-    necessarily grows with the size of what is being forecast."""
+    """RMSE as a fraction of the level's *mean* series nameplate capacity,
+    when capacity is known. The only metric comparable across levels - raw
+    RMSE necessarily grows with the size of what is being forecast."""
 
 
 @dataclass(frozen=True)
@@ -97,7 +97,14 @@ class ReconciliationStudy:
     n_train: int
 
     def best(self, *, level: int | None = None, metric: str = "rmse") -> str:
-        """Name of the method with the lowest error, optionally at one level.
+        """Name of the lowest-error method, optionally at one level.
+
+        ``"base"`` is in the running. Reconciliation is not guaranteed to
+        help - the module docstring says so at length, and on a small
+        hierarchy with a short window it frequently does not - so a ranking
+        that can only ever return a reconciliation will name a winner that
+        lost to doing nothing, which is the one result a reader most needs to
+        see.
 
         ``level=None`` ranks on the whole hierarchy, which weights the levels
         by how many series each has - so a wide fleet is effectively ranked on
@@ -106,15 +113,16 @@ class ReconciliationStudy:
         """
         if metric not in ("rmse", "mae"):
             raise ValueError("metric must be 'rmse' or 'mae'")
+        candidates = {"base": self.base, **self.scores}
 
         def key(name: str) -> float:
-            score = self.scores[name]
+            score = candidates[name]
             if level is None:
                 return score.rmse if metric == "rmse" else score.mae
             lvl = score.by_level[level]
             return lvl.rmse if metric == "rmse" else lvl.mae
 
-        return min(self.scores, key=key)
+        return min(candidates, key=key)
 
     def table(self) -> str:
         """A per-level comparison, laid out to be read rather than parsed."""
@@ -167,6 +175,10 @@ def _score(
         rmse = float(np.sqrt((e**2).mean()))
         nrmse = None
         if capacity is not None:
+            # Mean nameplate across the level's series, matching the RMSE,
+            # which is itself pooled across them. Dividing a per-series RMS
+            # by the level's *summed* capacity would mix a per-series
+            # numerator with a fleet-wide denominator.
             mw = float(capacity[mask].mean())
             nrmse = rmse / mw if mw > 0 else None
         prior = None if base_rmse_by_level is None else base_rmse_by_level.get(lvl)
